@@ -87,6 +87,16 @@ export function Calculator() {
     });
   }
 
+  // CPL は重ねづかい(2枚使い)があり得ないため、選択は ON/OFF のトグル(最大1)。
+  function toggleSingle(name: string) {
+    setFilters((prev) => {
+      const next = { ...prev };
+      if (next[name]) delete next[name];
+      else next[name] = 1;
+      return next;
+    });
+  }
+
   // 個別リセット(右クリック / 長押し相当 = ボタン上の小さな×)。
   function clearOne(name: string) {
     setFilters((prev) => {
@@ -252,7 +262,8 @@ export function Calculator() {
                   active={active}
                   count={count}
                   accent="cpl"
-                  onTap={() => bump(f.name)}
+                  single
+                  onTap={() => toggleSingle(f.name)}
                   onClear={() => clearOne(f.name)}
                   title={f.name}
                   titleSub="CPL"
@@ -347,6 +358,7 @@ function FilterButton({
   count,
   accent,
   shade,
+  single,
   onTap,
   onClear,
   title,
@@ -357,6 +369,8 @@ function FilterButton({
   count: number;
   accent: "nd" | "cpl";
   shade?: { bg: string; fg: string; subFg: string };
+  /** ON/OFF トグル(最大1)。回数バッジと個別クリアを出さない。CPL 用。 */
+  single?: boolean;
   onTap: () => void;
   onClear: () => void;
   title: string;
@@ -402,7 +416,15 @@ function FilterButton({
         {sub}
       </span>
 
-      {active && (
+      {/* ND は回数バッジ + 個別クリア。CPL(single) は重ねづかい不可のためチェックのみ。 */}
+      {active && single && (
+        <span
+          className={`absolute -top-2 -left-2 w-[22px] h-[22px] rounded-full text-[11px] font-bold flex items-center justify-center ${badge}`}
+        >
+          ✓
+        </span>
+      )}
+      {active && !single && (
         <>
           <span
             className={`absolute -top-2 -left-2 min-w-[22px] h-[22px] px-1 rounded-full text-[11px] font-bold font-num flex items-center justify-center ${badge}`}

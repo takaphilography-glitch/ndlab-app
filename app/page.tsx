@@ -108,9 +108,9 @@ const EXAMPLES = [
     result: "約 1/31秒",
   },
   {
-    title: "薄型CPL ×2(重ねづかい)",
-    detail: "元 1/125秒 × 薄型CPL(×2.83²≒×8)",
-    result: "約 1/16秒",
+    title: "ND1000 + ND8(重ねづかい)",
+    detail: "元 1/60秒 × ND1000(×1000) × ND8(×8)",
+    result: "約 2分13秒",
   },
   {
     title: "ND16 + 超薄型CPL",
