@@ -5,7 +5,7 @@
  *  Next.js のハッシュ付きアセットを実行時に取得した順でキャッシュするため、
  *  事前 URL リストは持たず、初回オンライン利用で自動的にキャッシュが満ちる。
  */
-const VERSION = "ndlab-v1";
+const VERSION = "ndlab-v2";
 const APP_SHELL = "/ndlab"; // basePath 込みのトップ URL
 
 self.addEventListener("install", (event) => {
