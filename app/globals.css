@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;600;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-base: #000000;
+  --text-primary: #ffffff;
+}
+
+html,
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: 'Noto Sans JP', sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* iOS の青タップ反応を抑え、現場でのタップ操作を軽快に */
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-num {
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  font-feature-settings: 'tnum' 1;
+}
