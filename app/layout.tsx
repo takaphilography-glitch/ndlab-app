@@ -16,9 +16,7 @@ import {
   organizationSchema,
   personSchema,
   webApplicationSchema,
-  faqSchema,
 } from "@/lib/seo";
-import { FAQ_ITEMS } from "@/lib/faq";
 
 export const metadata: Metadata = {
   // metadataBase はオリジンのみ。basePath(/ndlab)は Next.js が自動付与する。
@@ -87,14 +85,9 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body className="antialiased min-h-screen flex flex-col bg-black">
-        {/* 全ページ共通の構造化データ: 組織・制作者・アプリ・FAQ */}
+        {/* 全ページ共通の構造化データ: 組織・制作者・アプリ本体 */}
         <JsonLd
-          data={[
-            organizationSchema(),
-            personSchema(),
-            webApplicationSchema(),
-            faqSchema(FAQ_ITEMS),
-          ]}
+          data={[organizationSchema(), personSchema(), webApplicationSchema()]}
         />
         <SiteProtection />
         <PwaRegister />

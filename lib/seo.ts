@@ -108,3 +108,112 @@ export function faqSchema(items: { question: string; answer: string }[]) {
     })),
   };
 }
+
+// 操作手順(HowTo)。トップの計算ツールの使い方を構造化。
+export function howToSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "NDフィルター・CPLでの露光時間の計算方法",
+    description:
+      "NDLab で、NDフィルターやCPLを使ったときの実際のシャッタースピード(露光時間)を計算する手順。",
+    totalTime: "PT1M",
+    tool: [{ "@type": "HowToTool", name: "NDLab" }],
+    step: [
+      {
+        "@type": "HowToStep",
+        position: 1,
+        name: "現在の露光時間を入力",
+        text: "フィルターを付ける前のシャッタースピードを「1/125」や「0.5」の形式で入力します。",
+        url: appUrl("/"),
+      },
+      {
+        "@type": "HowToStep",
+        position: 2,
+        name: "使うNDフィルターを選択",
+        text: "ND2〜ND1000から使用するNDフィルターをタップ。重ねづかいは連続タップで枚数を増やせます。",
+        url: appUrl("/"),
+      },
+      {
+        "@type": "HowToStep",
+        position: 3,
+        name: "CPLフィルターを選択(任意)",
+        text: "CPLを併用する場合は、超薄型(-1.2)/薄型(-1.5)/標準(-2.0)から該当するものを選びます。",
+        url: appUrl("/"),
+      },
+      {
+        "@type": "HowToStep",
+        position: 4,
+        name: "実際の露光時間が表示される",
+        text: "選んだフィルターの合計減光量から、実際のシャッタースピードが即座に計算・表示されます。",
+        url: appUrl("/"),
+      },
+    ],
+  };
+}
+
+// パンくず(BreadcrumbList)。items = [{name, path}], path は /ndlab を含まない相対。
+export function breadcrumbSchema(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: appUrl(it.path),
+    })),
+  };
+}
+
+// 解説記事(Article)。ガイド各ページで使用。
+export function articleSchema({
+  title,
+  description,
+  path,
+}: {
+  title: string;
+  description: string;
+  path: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: title,
+    description,
+    inLanguage: "ja",
+    mainEntityOfPage: { "@type": "WebPage", "@id": appUrl(path) },
+    image: OG_IMAGE,
+    author: { "@id": `${SITE_ORIGIN}/#person` },
+    publisher: { "@id": `${SITE_ORIGIN}/#organization` },
+    isPartOf: { "@id": `${SITE_URL}/#webapp` },
+  };
+}
+
+// 各ページ共通のメタデータ生成。canonical(/ndlab は basePath で自動付与されない)を明示し、
+// OG/Twitter を一括設定する。path は /ndlab を含まない相対(例: "/guide/nd-filters")。
+export function pageMetadata({
+  title,
+  description,
+  path,
+}: {
+  title: string;
+  description: string;
+  path: string;
+}): Metadata {
+  const full = `${title} | ${SITE_NAME} - ${SITE_TAGLINE}`;
+  return {
+    // title.absolute でルートの title.template(%s | NDLab)を上書きし、ブランド名の二重付与を防ぐ。
+    title: { absolute: full },
+    description,
+    alternates: { canonical: appUrl(path) },
+    openGraph: {
+      title: full,
+      description,
+      type: "article",
+      url: appUrl(path),
+      images: [{ url: OG_IMAGE, width: 512, height: 512, alt: title }],
+    },
+    twitter: { card: "summary", title, description, images: [OG_IMAGE] },
+  };
+}
