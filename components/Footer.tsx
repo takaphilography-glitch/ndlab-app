@@ -1,4 +1,5 @@
 import { Youtube, Instagram, ExternalLink } from "lucide-react";
+import { SupportSection } from "@/components/SupportSection";
 
 function XIcon({ className }: { className?: string }) {
   return (
@@ -12,6 +13,7 @@ export function Footer() {
   return (
     <footer className="mt-12 border-t border-border bg-black">
       <div className="max-w-2xl mx-auto px-4 py-8 text-center space-y-4">
+        <SupportSection />
         <div className="flex items-center justify-center gap-3">
           <a
             href="https://www.youtube.com/@takaphilography"

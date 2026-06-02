@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Youtube, Instagram, ExternalLink } from "lucide-react";
 
 // X(旧Twitter)アイコンは lucide に無いため、簡易 SVG を自前定義。
@@ -31,14 +32,15 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md bg-black/85 border-b border-border">
       <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-        <div className="flex-shrink-0">
-          <span className="block text-xl md:text-2xl font-bold tracking-tight bg-gradient-to-r from-accent-nd to-accent-cpl bg-clip-text text-transparent leading-none">
+        {/* ロゴ = トップ(計算ツール)へ戻るリンク */}
+        <Link href="/" aria-label="NDLab トップへ" className="flex-shrink-0 group">
+          <span className="block text-xl md:text-2xl font-bold tracking-tight bg-gradient-to-r from-accent-nd to-accent-cpl bg-clip-text text-transparent leading-none group-hover:brightness-110 transition">
             NDLab
           </span>
           <p className="text-[10px] md:text-xs text-text-muted tracking-wider mt-0.5">
             Photo × AI Studio Presents
           </p>
-        </div>
+        </Link>
         <nav className="flex items-center gap-1.5">
           {SNS.map(({ href, label, icon: Icon }) => (
             <a
