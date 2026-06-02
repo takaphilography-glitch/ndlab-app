@@ -22,7 +22,8 @@ export const SITE_URL = `${SITE_ORIGIN}${BASE_PATH}`;
 // - *.vercel.app          : 本番エイリアス + プレビューデプロイ
 // - photo-ai-studio.com   : 本番独自ドメイン(LP 経由のリライト元ホスト)
 export const ALLOWED_HOSTS = [
-  "ndlab.vercel.app",
+  // 本番エイリアス(ndlab.vercel.app は別ユーザーが取得済みのため -delta が実エイリアス)
+  "ndlab-delta.vercel.app",
   "photo-ai-studio.com",
   "www.photo-ai-studio.com",
 ];
