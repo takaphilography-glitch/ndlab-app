@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     locale: "ja_JP",
     type: "website",
     url: SITE_URL,
-    images: [{ url: OG_IMAGE, width: 512, height: 512, alt: "NDLab" }],
+    images: [{ url: OG_IMAGE, width: 1024, height: 1024, alt: "NDLab" }],
   },
   twitter: {
     card: "summary",

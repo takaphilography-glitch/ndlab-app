@@ -40,8 +40,11 @@ export function appUrl(path: string): string {
   return `${SITE_URL}${p}`;
 }
 
-// OG 画像(basePath 込みの絶対 URL)。
-export const OG_IMAGE = `${SITE_ORIGIN}${asset("/icon-512.png")}`;
+// OG 画像(basePath 込みの絶対 URL)。1024x1024 の正方形(LINE/Twitter の summary カード用)。
+// 注: ファイル名を専用の og-image.png にしているのは、LINE が URL 単位で OGP を
+// 強くキャッシュするため。アイコン差し替え後も旧プレビューが残る問題を、
+// 新しい URL にすることで強制的に再取得させる狙い。
+export const OG_IMAGE = `${SITE_ORIGIN}${asset("/og-image.png")}`;
 
 // 発行元組織(Organization)。
 export function organizationSchema() {
@@ -212,7 +215,7 @@ export function pageMetadata({
       description,
       type: "article",
       url: appUrl(path),
-      images: [{ url: OG_IMAGE, width: 512, height: 512, alt: title }],
+      images: [{ url: OG_IMAGE, width: 1024, height: 1024, alt: title }],
     },
     twitter: { card: "summary", title, description, images: [OG_IMAGE] },
   };
