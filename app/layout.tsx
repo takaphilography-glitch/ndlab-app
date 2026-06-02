@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { SiteProtection } from "@/components/SiteProtection";
 import { PwaRegister } from "@/components/PwaRegister";
 import { JsonLd } from "@/components/JsonLd";
-import { SITE_ORIGIN, SITE_URL } from "@/lib/site";
+import { SITE_ORIGIN, SITE_URL, asset } from "@/lib/site";
 import {
   HOME_TITLE,
   SITE_DESCRIPTION,
@@ -33,7 +33,9 @@ export const metadata: Metadata = {
   publisher: "Photo × AI Studio",
   // canonical(/ndlab は basePath で自動付与されないため絶対 URL を明示)。
   alternates: { canonical: SITE_URL },
-  manifest: `${SITE_URL}/manifest.webmanifest`,
+  // 注: manifest は metadata では指定しない。Next が basePath を削って
+  // "/manifest.webmanifest"(= photo-ai-studio.com 配信時に LP のマニフェストを指す)に
+  // なるため、<head> に手動で basePath 付きの <link rel="manifest"> を出力する(下部参照)。
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -84,6 +86,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
+      <head>
+        {/* basePath(/ndlab)付きの絶対パスで明示。photo-ai-studio.com 配信時に
+            LP の /manifest.webmanifest を誤って参照しないようにするための手動指定。 */}
+        <link rel="manifest" href={asset("/manifest.webmanifest")} />
+      </head>
       <body className="antialiased min-h-screen flex flex-col bg-black">
         {/* 全ページ共通の構造化データ: 組織・制作者・アプリ本体 */}
         <JsonLd
