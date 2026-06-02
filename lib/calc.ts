@@ -113,7 +113,7 @@ export function formatExposureTime(seconds: number): string {
     const min = Math.floor(seconds / 60);
     const sec = Math.round(seconds % 60);
     return sec === 0 ? `${min}分` : `${min}分${sec}秒`;
-  } else {
+  } else if (seconds < 86400) {
     const hour = Math.floor(seconds / 3600);
     const min = Math.floor((seconds % 3600) / 60);
     const sec = Math.round(seconds % 60);
@@ -121,7 +121,27 @@ export function formatExposureTime(seconds: number): string {
     if (min) out += `${min}分`;
     if (sec) out += `${sec}秒`;
     return out;
+  } else {
+    // 1日以上の極端な長秒は 日/時間/分 まで(秒は補助行で別途表示)。
+    const day = Math.floor(seconds / 86400);
+    const hour = Math.floor((seconds % 86400) / 3600);
+    const min = Math.floor((seconds % 3600) / 60);
+    let out = `${day}日`;
+    if (hour) out += `${hour}時間`;
+    if (min) out += `${min}分`;
+    return out;
   }
+}
+
+/**
+ * 総秒数を桁区切り付きで表示する補助フォーマット(時間単位表示の下に併記する用)。
+ * 例: 1874625 => "1,874,625秒" / 930 => "930秒"
+ */
+export function formatTotalSeconds(seconds: number): string {
+  if (!isFinite(seconds) || seconds <= 0) return "";
+  const rounded =
+    seconds >= 100 ? Math.round(seconds) : Math.round(seconds * 100) / 100;
+  return `${rounded.toLocaleString("en-US")}秒`;
 }
 
 /** 入力欄に表示するための補助: 元の露光時間を整形(分数入力をそのまま見せたい場合用)。 */

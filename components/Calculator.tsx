@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { RotateCcw, Info, X } from "lucide-react";
 import { ND_FILTERS, CPL_FILTERS, MAX_COUNT, ndShade } from "@/lib/filters";
 import {
@@ -11,7 +11,27 @@ import {
   totalStops,
   totalFactor,
   formatExposureTime,
+  formatTotalSeconds,
 } from "@/lib/calc";
+
+// よく使うシャッタースピード(プリセット)。スマホで「/」が打てなくてもタップで入力可。
+const SHUTTER_PRESETS = [
+  "1/1000",
+  "1/500",
+  "1/250",
+  "1/125",
+  "1/60",
+  "1/30",
+  "1/15",
+  "1/8",
+  "1/4",
+  "1/2",
+  "1",
+  "2",
+  "5",
+  "10",
+  "30",
+];
 
 export function Calculator() {
   // 入力は文字列で保持(分数「1/125」をそのまま扱うため)。
@@ -19,6 +39,29 @@ export function Calculator() {
   const [filters, setFilters] = useState<FilterSelection>({});
   // CPL ツールチップの開閉(name 単位)。
   const [openTip, setOpenTip] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // 「/」をカーソル位置に挿入(スマホの数値キーパッドに「/」が無い問題への対処)。
+  // onMouseDown 側で preventDefault してフォーカス(=キーボード)を保持する。
+  function insertSlash() {
+    const el = inputRef.current;
+    if (!el) {
+      setShutter((s) => s + "/");
+      return;
+    }
+    const start = el.selectionStart ?? shutter.length;
+    const end = el.selectionEnd ?? shutter.length;
+    setShutter(shutter.slice(0, start) + "/" + shutter.slice(end));
+    requestAnimationFrame(() => {
+      el.focus();
+      const pos = start + 1;
+      try {
+        el.setSelectionRange(pos, pos);
+      } catch {
+        /* setSelectionRange 非対応時は無視 */
+      }
+    });
+  }
 
   const inputValid = shutter.trim() === "" || isValidShutterInput(shutter);
   const baseSeconds = isValidShutterInput(shutter)
@@ -69,30 +112,62 @@ export function Calculator() {
         >
           🎯 元の露光時間（シャッタースピード）
         </label>
-        <input
-          id="shutter"
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
-          enterKeyHint="done"
-          value={shutter}
-          onChange={(e) => setShutter(e.target.value)}
-          onFocus={(e) => e.currentTarget.select()}
-          placeholder="1/125 または 0.5"
-          aria-invalid={!inputValid}
-          className={`w-full bg-bg-elevated rounded-xl px-4 py-4 text-2xl md:text-3xl font-num text-center text-white placeholder:text-text-muted/60 outline-none border transition ${
-            inputValid
-              ? "border-border focus:border-accent-nd focus:shadow-glow-nd"
-              : "border-danger shadow-[0_0_18px_#f8717155]"
-          }`}
-        />
+        <div className="flex gap-2">
+          <input
+            id="shutter"
+            ref={inputRef}
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            enterKeyHint="done"
+            value={shutter}
+            onChange={(e) => setShutter(e.target.value)}
+            onFocus={(e) => e.currentTarget.select()}
+            placeholder="1/125 または 0.5"
+            aria-invalid={!inputValid}
+            className={`flex-1 min-w-0 bg-bg-elevated rounded-xl px-4 py-4 text-2xl md:text-3xl font-num text-center text-white placeholder:text-text-muted/60 outline-none border transition ${
+              inputValid
+                ? "border-border focus:border-accent-nd focus:shadow-glow-nd"
+                : "border-danger shadow-[0_0_18px_#f8717155]"
+            }`}
+          />
+          {/* スマホのテンキーに「/」が無いため、分数入力用の「/」ボタンを常設 */}
+          <button
+            type="button"
+            aria-label="スラッシュを入力（分数）"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={insertSlash}
+            className="w-16 shrink-0 rounded-xl bg-bg-elevated border border-border text-3xl font-num text-accent-nd active:scale-95 hover:border-accent-nd transition"
+          >
+            /
+          </button>
+        </div>
+
+        {/* よく使うシャッタースピード(タップで入力 → 「/」を打たなくてもOK) */}
+        <div className="mt-3 -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {SHUTTER_PRESETS.map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => setShutter(p)}
+              className={`shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-num border transition ${
+                shutter.trim() === p
+                  ? "bg-accent-nd/15 border-accent-nd text-white"
+                  : "bg-bg-elevated border-border text-text-secondary hover:border-text-muted active:scale-95"
+              }`}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+
         <p
           className={`mt-2 text-xs text-center ${
             inputValid ? "text-text-muted" : "text-danger"
           }`}
         >
           {inputValid
-            ? "「1/125」秒でも「0.5」秒でも入力できます"
+            ? "「1/125」秒でも「0.5」秒でも入力できます（「/」ボタンや上のプリセットも利用可）"
             : "数字と「/」のみ・0より大きい値を入力してください"}
         </p>
       </section>
@@ -117,6 +192,12 @@ export function Calculator() {
         >
           {result ? `🌟 ${formatExposureTime(result)}` : "—"}
         </p>
+        {/* 分/時間/日 表示のときは、秒単位の正確な値も併記する */}
+        {result !== null && result >= 60 && (
+          <p className="mt-1 text-base font-num text-result/80">
+            = {formatTotalSeconds(result)}
+          </p>
+        )}
         {result && hasSelection && (
           <p className="mt-2 text-xs text-text-muted font-num">
             合計 約{stops.toFixed(1)} stop ・ ×
